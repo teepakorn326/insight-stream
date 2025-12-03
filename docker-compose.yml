@@ -1,0 +1,39 @@
+version: "3.8"
+
+services:
+  ai-service:
+    build: ./ai-service
+    container_name: insight-ai
+    ports:
+      - "5001:5001"
+    networks:
+      - app-network
+    env_file:
+      - ./ai-service/.env
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  gateway:
+    build: ./gateway
+    container_name: insight-gateway
+    ports:
+      - "3000:3000"
+    depends_on:
+      - ai-service
+    networks:
+      - app-network
+
+  frontend:
+    build: ./frontend
+    container_name: insight-frontend
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
